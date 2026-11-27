@@ -1,0 +1,19 @@
+{% extends "narnia/base.html" %}
+{% block title %}Narnia{% endblock %}
+{% block content %}
+  <h1>Narnia records</h1>
+  <p>Choose a table to add, change, or remove rows.</p>
+  <div class="tool-links">
+    <a class="button" href="{% url 'narnia:joins' %}">Joined cast</a>
+    <a class="button" href="{% url 'narnia:roster' %}">Character roster (View)</a>
+    <a class="button" href="{% url 'narnia:cast' %}">Cast of book (Stored Procedure)</a>
+  </div>
+  <div class="cards">
+    {% for card in cards %}
+      <a class="card" href="{% url 'narnia:list' card.resource.slug %}">
+        <strong>{{ card.resource.label }}</strong>
+        <span>{{ card.count }} rows · {{ card.resource.table }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% endblock %}

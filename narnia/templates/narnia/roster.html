@@ -1,0 +1,58 @@
+{% extends "narnia/base.html" %}
+{% block title %}Character roster (View) · Narnia{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Character roster (View)</h1>
+      <div class="table-name">character_roster</div>
+    </div>
+  </div>
+  <p class="joined-note">Each row is read from the character_roster view: a character, the book they appear in, their type, and their home.</p>
+  <form class="filters" method="get" action="{% url 'narnia:roster' %}">
+    <div>
+      <label for="book">Book</label>
+      <select id="book" name="book">
+        <option value="">All books</option>
+        {% for book in books %}
+          <option value="{{ book.title }}" {% if book.title == selected_title %}selected{% endif %}>{{ book.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Show</button>
+  </form>
+  {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          {% for column in columns %}
+            <th>{{ column }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for cell in row %}
+              <td>{{ cell }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.paginator.num_pages > 1 %}
+      <div class="pager">
+        {% if previous_query %}
+          <a href="?{{ previous_query }}">Previous</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if next_query %}
+          <a href="?{{ next_query }}">Next</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p>No rows yet.</p>
+  {% endif %}
+{% endblock %}

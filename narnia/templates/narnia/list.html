@@ -1,0 +1,51 @@
+{% extends "narnia/base.html" %}
+{% block title %}{{ resource.label }} · Narnia{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>{{ resource.label }}</h1>
+      <div class="table-name">{{ resource.table }}</div>
+    </div>
+    <a class="button" href="{% url 'narnia:create' resource.slug %}">Add</a>
+  </div>
+  {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          {% for column in columns %}
+            <th>{{ column.verbose_name|capfirst }}</th>
+          {% endfor %}
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for cell in row.cells %}
+              <td>{{ cell }}</td>
+            {% endfor %}
+            <td class="actions">
+              {% if row.edit_url %}<a href="{{ row.edit_url }}">Edit</a>{% endif %}
+              <a href="{{ row.delete_url }}">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.paginator.num_pages > 1 %}
+      <div class="pager">
+        {% if page.has_previous %}
+          <a href="?page={{ page.previous_page_number }}">Previous</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+          <a href="?page={{ page.next_page_number }}">Next</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p>No rows yet.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "narnia/base.html" %}
+{% block title %}Cast of book (Stored Procedure) · Narnia{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Cast of book (Stored Procedure)</h1>
+      <div class="table-name">cast_of_book</div>
+    </div>
+  </div>
+  <p class="joined-note">Choose a book to run the cast_of_book stored procedure. It returns each character in that book with their type and role.</p>
+  <form class="filters" method="get" action="{% url 'narnia:cast' %}">
+    <div>
+      <label for="book">Book</label>
+      <select id="book" name="book">
+        <option value="">Choose a book</option>
+        {% for book in books %}
+          <option value="{{ book.title }}" {% if book.title == selected_title %}selected{% endif %}>{{ book.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Run</button>
+  </form>
+  {% if selected_title %}
+    {% if rows %}
+      <table>
+        <thead>
+          <tr>
+            {% for column in columns %}
+              <th>{{ column }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              {% for cell in row %}
+                <td>{{ cell }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No rows yet.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

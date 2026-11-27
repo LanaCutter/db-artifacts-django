@@ -1,0 +1,62 @@
+{% extends "narnia/base.html" %}
+{% block title %}Joined cast · Narnia{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Joined cast</h1>
+      <div class="table-name">{{ tables|join:" · " }}</div>
+    </div>
+  </div>
+  <p class="joined-note">Each row joins a character’s role in a book with their type, home, realm, and the book’s author.</p>
+  <form class="filters" method="get" action="{% url 'narnia:joins' %}">
+    <div>
+      <label for="book">Book</label>
+      <select id="book" name="book">
+        <option value="">All books</option>
+        {% for book in books %}
+          <option value="{{ book.book_id }}" {% if book.book_id == selected_book_id %}selected{% endif %}>{{ book.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Show</button>
+  </form>
+  {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          {% for column in columns %}
+            <th>{{ column }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.character }}</td>
+            <td>{{ row.character_type }}</td>
+            <td>{{ row.place }}</td>
+            <td>{{ row.realm }}</td>
+            <td>{{ row.role }}</td>
+            <td>{{ row.book }}</td>
+            <td>{{ row.author }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.paginator.num_pages > 1 %}
+      <div class="pager">
+        {% if previous_query %}
+          <a href="?{{ previous_query }}">Previous</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if next_query %}
+          <a href="?{{ next_query }}">Next</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p>No rows yet.</p>
+  {% endif %}
+{% endblock %}
