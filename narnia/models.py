@@ -16,6 +16,7 @@ class Author(models.Model):
                 & Q(death_year__gte=1)
                 & Q(death_year__gte=F("birth_year")),
                 name="authors_years_check",
+                violation_error_message="The death year has to be the same as or later than the birth year, and both years have to be at least 1.",
             ),
         ]
 
@@ -39,6 +40,7 @@ class Book(models.Model):
                 & Q(publication_order__gte=1)
                 & Q(chronicle_order__gte=1),
                 name="books_year_and_order_check",
+                violation_error_message="The publication year and both orders have to be at least 1.",
             ),
         ]
 
@@ -62,6 +64,7 @@ class Chapter(models.Model):
             models.CheckConstraint(
                 condition=Q(chapter_number__gte=1),
                 name="chapters_number_check",
+                violation_error_message="The chapter number has to be at least 1.",
             ),
         ]
 
@@ -296,6 +299,7 @@ class CharacterRelationship(models.Model):
             models.CheckConstraint(
                 condition=~Q(character=F("related_character")),
                 name="character_relationships_distinct_check",
+                violation_error_message="The two ends of a relationship have to be different characters.",
             ),
         ]
 

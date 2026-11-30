@@ -3,7 +3,7 @@
 {% block content %}
   <h1>Delete {{ object }}</h1>
   <p>This removes the row from {{ resource.label }}.</p>
-  {% if error %}<div class="banner">{{ error }}</div>{% endif %}
+  {% if error %}<div class="banner" role="alert"><p>{{ error }}</p></div>{% endif %}
   <form method="post">
     {% csrf_token %}
     <button type="submit">Delete</button>

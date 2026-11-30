@@ -12,11 +12,14 @@ from narnia.crud import (
     BY_SLUG,
     RESOURCES,
     can_update,
+    concrete_fields,
     display_value,
     encode_object_key,
     get_object,
     list_fields,
+    mutable_fields,
     object_queryset,
+    pk_names,
 )
 from narnia.forms import model_form
 from narnia.models import Book, CharacterBookRole, CharacterRoster
@@ -186,8 +189,8 @@ def object_create(request, resource_slug):
     if request.method == "POST" and form.is_valid():
         try:
             form.save()
-        except IntegrityError:
-            form.add_error(None, _integrity_message())
+        except IntegrityError as exc:
+            form.add_error(None, _integrity_message(exc))
         else:
             return redirect("narnia:list", resource.slug)
     return render(
@@ -205,19 +208,23 @@ def object_update(request, resource_slug, object_key):
     obj = get_object(resource.model, object_key)
     if obj is None:
         raise Http404
+    original_key = _key_lookup(obj)
+    heading = f"Edit {obj}"
     form_type = model_form(resource.model, update=True)
     form = form_type(request.POST or None, instance=obj)
     if request.method == "POST" and form.is_valid():
         try:
-            form.save()
-        except IntegrityError:
-            form.add_error(None, _integrity_message())
+            _save_update(form, original_key)
+        except IntegrityError as exc:
+            form.add_error(None, _integrity_message(exc))
+        except LookupError:
+            form.add_error(None, "That row is no longer there.")
         else:
             return redirect("narnia:list", resource.slug)
     return render(
         request,
         "narnia/form.html",
-        {"resource": resource, "form": form, "heading": f"Edit {obj}"},
+        {"resource": resource, "form": form, "heading": heading},
     )
 
 
@@ -233,6 +240,8 @@ def object_delete(request, resource_slug, object_key):
             obj.delete()
         except ProtectedError:
             error = "Other rows still point at this one, so it cannot be deleted."
+        except IntegrityError as exc:
+            error = _integrity_message(exc)
         else:
             return redirect("narnia:list", resource.slug)
     return render(
@@ -249,8 +258,48 @@ def _resource_or_404(slug):
         raise Http404 from exc
 
 
-def _integrity_message():
-    return "The database rejected that row. Check for a duplicate or a broken rule, such as a death year before a birth year."
+def _key_lookup(obj):
+    lookup = {}
+    for name in pk_names(type(obj)):
+        field = obj._meta.get_field(name)
+        lookup[field.attname] = getattr(obj, field.attname)
+    return lookup
+
+
+def _save_update(form, original_key):
+    model = form.instance.__class__
+    if mutable_fields(model):
+        form.save()
+        return
+    updated = form.save(commit=False)
+    new_values = {
+        field.attname: getattr(updated, field.attname)
+        for field in concrete_fields(model)
+    }
+    if model.objects.filter(**original_key).update(**new_values) != 1:
+        raise LookupError
+
+
+def _mysql_code(exc):
+    if not exc.args:
+        return None
+    code = exc.args[0]
+    if isinstance(code, int):
+        return code
+    return None
+
+
+def _integrity_message(exc):
+    code = _mysql_code(exc)
+    if code == 1062:
+        return "That row is already there."
+    if code == 1451:
+        return "Other rows still point at this one, so it cannot be changed."
+    if code == 1452:
+        return "That choice does not match a row it has to point at."
+    if code == 3819:
+        return "That row breaks a rule. Check the years, the orders, or that the two ends of a relationship are different characters."
+    return "The database rejected that row. Check for a duplicate or a broken rule."
 
 
 def _selected_title(books, raw_title):

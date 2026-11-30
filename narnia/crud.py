@@ -95,7 +95,7 @@ def list_fields(model):
 
 
 def can_update(model):
-    return bool(mutable_fields(model))
+    return bool(concrete_fields(model))
 
 
 def object_queryset(model):
